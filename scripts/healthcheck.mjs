@@ -13,26 +13,25 @@ async function requestWithRetry(url, method = "GET") {
         headers: { "user-agent": "Satvikki-Uptime-Monitor/1.0" },
       });
       if (response.ok) return response;
-      lastError = new Error(`HTTP ${response.status}`);
+      lastError = new Error(\`HTTP \${response.status}\`);
     } catch (error) {
       lastError = error;
     }
     if (attempt < attempts) await new Promise(resolve => setTimeout(resolve, attempt * 2500));
   }
-  throw new Error(`${url} failed after ${attempts} attempts: ${lastError?.message || "unknown error"}`);
+  throw new Error(\`\${url} failed after \${attempts} attempts: \${lastError?.message || "unknown error"}\`);
 }
 
 let failed = false;
 try {
   const response = await requestWithRetry(base + "/");
   const type = response.headers.get("content-type") || "";
-  if (!type.includes("text/html")) throw new Error(`Homepage returned unexpected content type: ${type}`);
+  if (!type.includes("text/html")) throw new Error(\`Homepage returned unexpected content type: \${type}\`);
   const html = await response.text();
   if (!/Satvikki/i.test(html)) throw new Error("Homepage response does not contain the Satvikki brand marker.");
-  console.log(`PASS homepage: HTTP ${response.status}; ${html.length} characters`);
+  console.log(\`PASS homepage: HTTP \${response.status}; \${html.length} characters\`);
 
-  // Check a sample of same-origin product images. Video is deliberately excluded:
-  // it is optional and must never mark the storefront itself as unavailable.
+  // Video is optional and intentionally excluded from uptime checks.
   const origin = new URL(base).origin;
   const imageUrls = [...html.matchAll(/<img\\b[^>]*?src\\s*=\\s*["']([^"']+)["']/gi)]
     .map(match => {
@@ -43,15 +42,15 @@ try {
   for (const url of sample) {
     try {
       const imageResponse = await requestWithRetry(url, "HEAD");
-      console.log(`PASS image: HTTP ${imageResponse.status} ${new URL(url).pathname}`);
+      console.log(\`PASS image: HTTP \${imageResponse.status} \${new URL(url).pathname}\`);
     } catch (error) {
-      console.error(`FAIL image: ${error.message}`);
+      console.error(\`FAIL image: \${error.message}\`);
       failed = true;
     }
   }
-  if (sample.length === 0) console.log("INFO no same-origin image URLs found in homepage HTML; inline/external imagery was not probed.");
+  if (sample.length === 0) console.log("INFO no same-origin image URLs found; inline/external imagery was not probed.");
 } catch (error) {
-  console.error(`FAIL storefront: ${error.message}`);
+  console.error(\`FAIL storefront: \${error.message}\`);
   failed = true;
 }
 
