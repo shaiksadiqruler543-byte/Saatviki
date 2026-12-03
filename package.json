@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "bash scripts/build.sh",
     "healthcheck": "node scripts/healthcheck.mjs"
   }
 }
