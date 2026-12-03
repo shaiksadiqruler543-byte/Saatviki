@@ -1,0 +1,9 @@
+{
+  "name": "satvikki-pages-site",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "healthcheck": "node scripts/healthcheck.mjs"
+  }
+}
