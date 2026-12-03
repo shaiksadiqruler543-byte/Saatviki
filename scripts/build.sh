@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SOURCE="https://ad2ee4b0.satvikki.pages.dev"
+# Pull only from the immutable deployment that the owner confirmed is live.
+SOURCE="https://72d7bc18.satvikki.pages.dev"
 mkdir -p dist/videos
 
 curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 \
