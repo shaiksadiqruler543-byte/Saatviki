@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Use the latest known-good storefront snapshot. Video content itself is unchanged.
+# Use the latest known-good storefront snapshot. Existing video content is unchanged.
 SOURCE="https://ad2ee4b0.satvikki.pages.dev"
 mkdir -p dist/videos
 
+echo "Fetching storefront homepage from deployment root..."
 curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 \
-  "$SOURCE/index.html" --output dist/index.html
+  "$SOURCE/" --output dist/index.html
+
+echo "Fetching existing promotional video asset..."
 curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 240 \
   "$SOURCE/videos/satvikki-promo-final.mp4" --output dist/videos/satvikki-promo-final.mp4
 
@@ -19,4 +22,4 @@ grep -q 'videos/satvikki-promo-final.mp4' dist/index.html
 head -c 12 dist/videos/satvikki-promo-final.mp4 | grep -q 'ftyp'
 
 echo "PASS: homepage downloaded (" "$HTML_BYTES" "bytes) and title validated."
-echo "PASS: promo MP4 downloaded (" "$VIDEO_BYTES" "bytes) and container signature validated."
+echo "PASS: existing promo MP4 staged (" "$VIDEO_BYTES" "bytes); no video edits made."
