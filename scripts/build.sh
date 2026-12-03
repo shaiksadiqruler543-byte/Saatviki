@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Use the latest known-good storefront snapshot. Existing video content is unchanged.
-SOURCE="https://ad2ee4b0.satvikki.pages.dev"
+SOURCE="https://satvikki.pages.dev"
 mkdir -p dist/videos
 
 echo "Fetching storefront homepage from deployment root..."
