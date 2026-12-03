@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
-const source = "https://ad2ee4b0.satvikki.pages.dev";
+const source = "https://satvikki.pages.dev";
 const assets = [
   { path: "index.html", minBytes: 3_000_000 },
   { path: "videos/satvikki-promo-final.mp4", minBytes: 10_000_000 },
