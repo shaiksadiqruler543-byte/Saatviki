@@ -1,7 +1,7 @@
 name: Satvikki production health
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "0 6 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,5 +17,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check production homepage and video
+      - name: Check production homepage
         run: npm run healthcheck
