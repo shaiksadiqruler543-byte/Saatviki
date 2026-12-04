@@ -3,11 +3,12 @@ const timeoutMs = 15_000;
 const expectedVideoBytes = "17430570";
 
 async function request(path, options = {}) {
+  const { headers = {}, ...rest } = options;
   return fetch(base + path, {
+    ...rest,
     redirect: "follow",
     signal: AbortSignal.timeout(timeoutMs),
-    headers: { "user-agent": "Satvikki-Uptime-Monitor/2.0", ...options.headers },
-    ...options,
+    headers: { "user-agent": "Satvikki-Uptime-Monitor/2.0", ...headers },
   });
 }
 
