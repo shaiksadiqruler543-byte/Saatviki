@@ -1,0 +1,1 @@
+Temporary source-migration trigger. Remove after the verified video asset is committed.
