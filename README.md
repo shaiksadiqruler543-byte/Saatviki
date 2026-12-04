@@ -1,15 +1,23 @@
-# Satvikki website deployment
+# Satvikki storefront
 
-This repository controls the Cloudflare Pages deployment for the customer-facing Satvikki storefront.
+This repository is the source of truth for the Satvikki customer-facing static storefront.
 
-## Safety design
+## Production and safety
+- Cloudflare Pages production deploys only from `main`.
+- Preview deployments are enabled for non-production branches; preview changes do not replace production.
+- The site is static HTML. No customer database, payment gateway, seller login, or order-management backend is connected.
+- Orders are enquiries handed off to Satvikki through WhatsApp. The approved storefront does not collect customer name, phone, PIN code, or delivery address in the website.
+- Prices, stock, delivery fees, payment acceptance, and return terms must be confirmed by Satvikki before an order is accepted.
+- Security headers are defined in `_headers`.
 
-- Production deploys only from the `main` branch.
-- The Pages build stages the existing homepage and promotional video from the known-good live deployment. The build fails closed if either source asset is missing, unexpectedly small, or invalid.
-- GitHub Actions validates builds on pushes and pull requests.
-- A separate production health check runs once daily and can be started manually. It checks only the live homepage response and Satvikki brand marker.
-- The output is static files only; no Pages Functions or Worker routing are needed.
+## Source of truth
+- `index.html` is the approved privacy-safe storefront.
+- `videos/satvikki-promo-final.mp4` is the verified promotional film.
+- Both assets are stored in Git and protected by SHA-256 checks in `scripts/build.sh`.
+- The production build uses only local repository files; it has no dependency on the live website as a source.
 
-## Source-of-truth migration
+## Build
+Run `npm run build`. The build verifies both approved assets and stages the static site in `dist/`.
 
-The approved storefront package is preserved outside this repository. This repository currently uses the existing working Pages deployment as a source snapshot because the complete approved HTML and video package has not yet been imported into Git. Before retiring that deployment, move the complete approved HTML and video assets into this repository and pin their checksums.
+## Release rule
+Do not merge or deploy a storefront change until the GitHub build check and Cloudflare preview deployment both succeed and the customer-facing flow has been manually reviewed.
