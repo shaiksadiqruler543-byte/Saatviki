@@ -7,6 +7,7 @@ test -s index.html
 test -s videos/satvikki-promo-final.mp4
 printf '%s  %s\n' "$EXPECTED_HTML_SHA" "index.html" | sha256sum --check --status
 printf '%s  %s\n' "$EXPECTED_VIDEO_SHA" "videos/satvikki-promo-final.mp4" | sha256sum --check --status
+node scripts/validate-html.mjs index.html
 grep -qi '<title>Satvikki' index.html
 grep -q 'satvikki-promo-final.mp4' index.html
 grep -q 'satvikki-privacy-notice' index.html
