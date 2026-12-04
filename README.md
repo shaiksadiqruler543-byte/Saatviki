@@ -3,8 +3,9 @@
 This repository is the source of truth for the Satvikki customer-facing static storefront.
 
 ## Production and safety
-- Cloudflare Pages production deploys only from `main`.
+- Cloudflare Pages production releases are promoted manually from `main` after validation.
 - Preview deployments are enabled for non-production branches; preview changes do not replace production.
+- Automatic production deployments are temporarily disabled until GitHub branch protection and the Cloudflare push trigger are verified.
 - The site is static HTML. No customer database, payment gateway, seller login, or order-management backend is connected.
 - Orders are enquiries handed off to Satvikki through WhatsApp. The approved storefront does not collect customer name, phone, PIN code, or delivery address in the website.
 - Prices, stock, delivery fees, payment acceptance, and return terms must be confirmed by Satvikki before an order is accepted.
