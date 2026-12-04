@@ -1,1 +1,0 @@
-Temporary harmless file used to verify that Cloudflare Pages automatically receives a GitHub branch push after reconnecting the source integration. Not part of the production branch.
