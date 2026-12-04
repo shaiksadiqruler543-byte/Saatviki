@@ -9,7 +9,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   import:
-    if: ${{ !contains(github.event.head_commit.message, 'Import verified Satvikki promo video') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,11 +20,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p videos
-          if [ -f videos/satvikki-promo-final.mp4 ]; then
-            echo "Video already exists in Git; nothing to import."
+          if git ls-files --error-unmatch videos/satvikki-promo-final.mp4 >/dev/null 2>&1; then
+            echo "Verified video is already tracked in Git."
             exit 0
           fi
+          mkdir -p videos
           curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 240 \
             "https://satvikki.pages.dev/videos/satvikki-promo-final.mp4" \
             --output videos/satvikki-promo-final.mp4
@@ -38,12 +37,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --quiet -- videos/satvikki-promo-final.mp4; then
-            echo "No video changes to commit."
+          if git ls-files --error-unmatch videos/satvikki-promo-final.mp4 >/dev/null 2>&1; then
+            echo "Video already tracked; no commit required."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add videos/satvikki-promo-final.mp4
+          git diff --cached --quiet && { echo "No verified asset changes."; exit 0; }
           git commit -m "Import verified Satvikki promo video"
           git push origin HEAD:foundation/source-of-truth
