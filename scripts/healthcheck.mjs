@@ -1,6 +1,8 @@
 const base = (process.env.SITE_URL || "https://satvikki.pages.dev").replace(/\/$/, "");
 const timeoutMs = 15_000;
 const expectedVideoBytes = "17430570";
+const maxAttempts = 8;
+const retryDelayMs = 15_000;
 
 async function request(path, options = {}) {
   const { headers = {}, ...rest } = options;
@@ -8,11 +10,11 @@ async function request(path, options = {}) {
     ...rest,
     redirect: "follow",
     signal: AbortSignal.timeout(timeoutMs),
-    headers: { "user-agent": "Satvikki-Uptime-Monitor/2.0", ...headers },
+    headers: { "user-agent": "Satvikki-Uptime-Monitor/2.1", ...headers },
   });
 }
 
-try {
+async function checkOnce() {
   const response = await request("/");
   if (!response.ok) throw new Error("Homepage returned HTTP " + response.status);
 
@@ -52,11 +54,8 @@ try {
   if (!response.headers.get("permissions-policy")) {
     throw new Error("Missing Permissions-Policy response header.");
   }
-  console.log("PASS homepage: HTTP " + response.status + "; required content and security headers verified.");
 
-  const video = await request("/videos/satvikki-promo-final.mp4", {
-    method: "HEAD",
-  });
+  const video = await request("/videos/satvikki-promo-final.mp4", { method: "HEAD" });
   if (!video.ok) throw new Error("Promotional video returned HTTP " + video.status);
   const videoType = video.headers.get("content-type") || "";
   if (!videoType.includes("video/mp4")) {
@@ -66,10 +65,25 @@ try {
   if (videoBytes && videoBytes !== expectedVideoBytes) {
     throw new Error("Promotional video size mismatch: " + videoBytes);
   }
-  console.log("PASS promotional video: HTTP " + video.status + "; content type " + videoType + "; size " + (videoBytes || "not reported") + ".");
 
-  console.log("Satvikki production health check passed.");
-} catch (error) {
-  console.error("FAIL storefront: " + error.message);
-  process.exit(1);
+  console.log("PASS homepage: HTTP " + response.status + "; privacy markers and security headers verified.");
+  console.log("PASS promotional video: HTTP " + video.status + "; " + videoType + "; " + (videoBytes || "size not reported") + " bytes.");
 }
+
+let lastError;
+for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+  try {
+    await checkOnce();
+    console.log("Satvikki production health check passed.");
+    process.exit(0);
+  } catch (error) {
+    lastError = error;
+    console.error("Attempt " + attempt + "/" + maxAttempts + " failed: " + error.message);
+    if (attempt < maxAttempts) {
+      await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+    }
+  }
+}
+
+console.error("FAIL storefront after retries: " + lastError.message);
+process.exit(1);
