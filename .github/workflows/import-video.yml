@@ -1,0 +1,49 @@
+name: Import verified Satvikki video
+on:
+  push:
+    branches: [foundation/source-of-truth]
+permissions:
+  contents: write
+concurrency:
+  group: satvikki-video-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: ${{ !contains(github.event.head_commit.message, 'Import verified Satvikki promo video') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: foundation/source-of-truth
+          fetch-depth: 0
+      - name: Download and verify the known-good promotional video
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p videos
+          if [ -f videos/satvikki-promo-final.mp4 ]; then
+            echo "Video already exists in Git; nothing to import."
+            exit 0
+          fi
+          curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 240 \
+            "https://satvikki.pages.dev/videos/satvikki-promo-final.mp4" \
+            --output videos/satvikki-promo-final.mp4
+          test "$(wc -c < videos/satvikki-promo-final.mp4)" -eq 17430570
+          printf '%s  %s\n' \
+            "d52f9d47d94b52568a573f516d95043f812fd25e3391c59e473e5b1513433e16" \
+            "videos/satvikki-promo-final.mp4" | sha256sum --check
+          head -c 12 videos/satvikki-promo-final.mp4 | grep -q 'ftyp'
+      - name: Commit verified asset to the source branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- videos/satvikki-promo-final.mp4; then
+            echo "No video changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos/satvikki-promo-final.mp4
+          git commit -m "Import verified Satvikki promo video"
+          git push origin HEAD:foundation/source-of-truth
