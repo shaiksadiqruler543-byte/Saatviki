@@ -1,21 +1,31 @@
 name: Satvikki production health
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      site_url:
+        description: "Optional URL to check (production or a Cloudflare preview URL)"
+        required: false
+        type: string
+        default: "https://satvikki.pages.dev"
 permissions:
   contents: read
 concurrency:
   group: satvikki-production-health
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
+    env:
+      SITE_URL: ${{ github.event.inputs.site_url || 'https://satvikki.pages.dev' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check production homepage
+      - name: Check production homepage, privacy, security headers and video
         run: npm run healthcheck
