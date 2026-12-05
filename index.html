@@ -335,7 +335,12 @@ img{max-width:100%}
 <source src="videos/satvikki-promo-final.mp4" type="video/mp4"/>
   Your browser does not support the Satvikki brand film.
  </video>
-
+</div>
+<div class="satvikki-player-controls" role="group" aria-label="Satvikki promotional video controls">
+  <button type="button" data-satvikki-video-action="play" aria-label="Play video">Play video</button>
+  <button type="button" data-satvikki-video-action="sound" aria-label="Turn sound on">Turn sound on</button>
+  <button type="button" data-satvikki-video-action="fullscreen" aria-label="View video fullscreen">Full screen</button>
+  <span class="satvikki-player-status" role="status" aria-live="polite"></span>
 </div>
 <div class="videoInfo"><span class="tag">Film 01 · The environmental challenge</span><h3>Disposable today. Waste tomorrow.</h3><p>The Satvikki promotional film introduces the mission, reusable products and the people behind the initiative.</p><p class="videoNote">Watch the Satvikki brand film.</p></div>
 </article>
@@ -635,4 +640,83 @@ document.addEventListener('DOMContentLoaded',function(){
 </script>
 
 <!-- Satvikki video controls overlay fix: keep native player controls clickable. -->
+
+<style>
+/* Accessible, touch-friendly controls independent of the browser's native overlay. */
+.satvikki-player-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px;background:#fffdf8;border-top:1px solid #e6e3d8}
+.satvikki-player-controls button{min-height:46px;padding:11px 17px;border:1px solid #244638;border-radius:999px;background:#244638;color:#fff;font:700 13px Arial,sans-serif;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+.satvikki-player-controls button:focus-visible{outline:3px solid #c6d83d;outline-offset:3px}
+.satvikki-player-controls button[data-satvikki-video-action="sound"]{background:#c6d83d;color:#193c32;border-color:#c6d83d}
+.satvikki-player-status{flex:1 1 100%;min-height:16px;color:#536258;font-size:12px;line-height:1.4}
+@media(max-width:520px){.satvikki-player-controls{gap:8px;padding:12px}.satvikki-player-controls button{flex:1 1 auto;min-height:48px;padding:12px 13px;font-size:12px}}
+</style>
+<script>
+(function(){
+  function initSatvikkiPlayer(){
+    const video=document.querySelector(".videoPlayerHolder video");
+    const controls=document.querySelector(".satvikki-player-controls");
+    if(!video||!controls||controls.dataset.ready==="true")return;
+    controls.dataset.ready="true";
+    const playButton=controls.querySelector('[data-satvikki-video-action="play"]');
+    const soundButton=controls.querySelector('[data-satvikki-video-action="sound"]');
+    const fullscreenButton=controls.querySelector('[data-satvikki-video-action="fullscreen"]');
+    const status=controls.querySelector(".satvikki-player-status");
+    const setStatus=message=>{if(status)status.textContent=message||"";};
+    function refresh(){
+      const playing=!video.paused&&!video.ended;
+      playButton.textContent=playing?"Pause video":"Play video";
+      playButton.setAttribute("aria-label",playing?"Pause video":"Play video");
+      const silent=video.muted||video.volume===0;
+      soundButton.textContent=silent?"Turn sound on":"Mute sound";
+      soundButton.setAttribute("aria-label",silent?"Turn sound on":"Mute sound");
+      const fullscreen=!!(document.fullscreenElement||document.webkitFullscreenElement);
+      fullscreenButton.textContent=fullscreen?"Exit full screen":"Full screen";
+      fullscreenButton.setAttribute("aria-label",fullscreen?"Exit full screen":"View video fullscreen");
+    }
+    playButton.addEventListener("click",function(){
+      if(video.paused||video.ended){
+        const attempt=video.play();
+        if(attempt&&typeof attempt.then==="function")attempt.then(()=>setStatus("")).catch(()=>setStatus("Playback was blocked. Tap the video play control to try again."));
+      }else video.pause();
+      refresh();
+    });
+    soundButton.addEventListener("click",function(){
+      const turnSoundOn=video.muted||video.volume===0;
+      video.volume=1;
+      video.muted=!turnSoundOn;
+      if(turnSoundOn)video.removeAttribute("muted");
+      if(turnSoundOn&&video.paused){
+        const attempt=video.play();
+        if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>setStatus("Tap Play video, then Turn sound on again."));
+      }
+      setStatus(turnSoundOn?"Sound on":"Sound muted");
+      refresh();
+    });
+    fullscreenButton.addEventListener("click",function(){
+      if(document.fullscreenElement||document.webkitFullscreenElement){
+        const exit=document.exitFullscreen||document.webkitExitFullscreen;
+        if(exit)exit.call(document);
+        return;
+      }
+      if(typeof video.requestFullscreen==="function"){
+        const attempt=video.requestFullscreen();
+        if(attempt&&typeof attempt.catch==="function")attempt.catch(()=>setStatus("Fullscreen is unavailable in this browser."));
+      }else if(typeof video.webkitEnterFullscreen==="function"){
+        video.webkitEnterFullscreen();
+      }else if(typeof video.webkitRequestFullscreen==="function"){
+        video.webkitRequestFullscreen();
+      }else setStatus("Fullscreen is unavailable in this browser.");
+    });
+    ["play","pause","ended","volumechange","loadedmetadata"].forEach(name=>video.addEventListener(name,refresh));
+    document.addEventListener("fullscreenchange",refresh);
+    document.addEventListener("webkitfullscreenchange",refresh);
+    video.addEventListener("error",()=>setStatus("The video could not be loaded. Please refresh and try again."));
+    video.controls=true;
+    video.playsInline=true;
+    refresh();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initSatvikkiPlayer,{once:true});
+  else initSatvikkiPlayer();
+})();
+</script>
 </body></html>
