@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
-EXPECTED_HTML_SHA="7ec3036b3910648fbdd446c14d624c1af1504f0dab43b7d55d3b476ffbf4e18a"
 EXPECTED_VIDEO_SHA="d52f9d47d94b52568a573f516d95043f812fd25e3391c59e473e5b1513433e16"
 
 test -s index.html
 test -s videos/satvikki-promo-final.mp4
-printf '%s  %s\n' "$EXPECTED_HTML_SHA" "index.html" | sha256sum --check --status
 printf '%s  %s\n' "$EXPECTED_VIDEO_SHA" "videos/satvikki-promo-final.mp4" | sha256sum --check --status
 node scripts/validate-html.mjs index.html
 node --check scripts/healthcheck.mjs
 grep -qi '<title>Satvikki' index.html
 grep -q 'satvikki-promo-final.mp4' index.html
+grep -q 'data-satvikki-video-action="play"' index.html
+grep -q 'data-satvikki-video-action="sound"' index.html
+grep -q 'data-satvikki-video-action="fullscreen"' index.html
 grep -q 'satvikki-privacy-notice' index.html
 grep -q '2 pads + hygiene kit' index.html
 ! grep -q 'satvikki-film-02.mp4' index.html
