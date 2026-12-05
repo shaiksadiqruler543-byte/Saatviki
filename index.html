@@ -681,10 +681,10 @@ document.addEventListener('DOMContentLoaded',function(){
       sync();
     });
     sound.addEventListener("click",async()=>{
-      const enable=video.muted||video.volume===0;
-      video.muted=!enable;
+      const turnSoundOn=video.muted||video.volume===0;
+      video.muted=!turnSoundOn;
       video.removeAttribute("muted");
-      if(enable){video.volume=1;try{if(video.paused)await video.play();say("Sound on");}catch(e){say("Tap Play video, then turn sound on.");}}
+      if(turnSoundOn){video.volume=1;try{if(video.paused)await video.play();say("Sound on");}catch(e){say("Tap Play video, then turn sound on.");}}
       else say("Sound muted");
       sync();
     });
