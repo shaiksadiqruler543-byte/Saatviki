@@ -25,6 +25,9 @@ async function checkOnce() {
 
   const html = await response.text();
   const requiredMarkers = [
+    /data-satvikki-video-action="play"/i,
+    /data-satvikki-video-action="sound"/i,
+    /data-satvikki-video-action="fullscreen"/i,
     /<title>Satvikki/i,
     /satvikki-privacy-notice/i,
     /2 pads \+ hygiene kit/i,
